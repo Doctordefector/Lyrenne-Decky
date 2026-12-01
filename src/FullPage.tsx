@@ -311,21 +311,45 @@ function LyricsView() {
   const { state } = usePlayer(500);
   const lyrics = useLyrics(state?.song?.id);
   const activeRef = useRef<HTMLDivElement>(null);
+  const last = useRef(0);
+  // Moving through the lines with the D-pad holds the follow, so the list does not jump away
+  // from the line being picked; it follows the song again 4 s after the last move
+  const [heldAt, setHeldAt] = useState(0);
   const line = currentLine(lyrics, state?.positionMs ?? 0);
-  useEffect(() => { activeRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [line]);
+  useEffect(() => {
+    if (Date.now() - heldAt < 4000) return;
+    activeRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [line, heldAt]);
+  useEffect(() => {
+    if (!heldAt) return;
+    const t = setTimeout(() => setHeldAt(0), 4000);
+    return () => clearTimeout(t);
+  }, [heldAt]);
   if (!state?.song) return <div style={{ padding: 20, opacity: 0.6 }}>Nothing playing.</div>;
   if (!lyrics || lyrics.loading || lyrics.songId !== state.song.id) return <SteamSpinner />;
   if (!lyrics.lines && !lyrics.plain) return <div style={{ padding: 20, opacity: 0.6 }}>No lyrics found for this song.</div>;
+  // A touch tap can fire both onClick and onActivate
+  const seek = (t: number) => {
+    if (Date.now() - last.current < 400) return;
+    last.current = Date.now();
+    setHeldAt(0);
+    cmd("seek", t);
+  };
   return (
-    <Focusable style={{ padding: "10px 20px", fontSize: 22, lineHeight: 1.6, textAlign: "center" }} onActivate={() => {}}>
+    <Focusable style={{ padding: "10px 20px", fontSize: 22, lineHeight: 1.6, textAlign: "center" }} flow-children="column">
       {lyrics.lines
         ? lyrics.lines.map((l, k) => (
-          <div key={k} ref={k === line ? activeRef : undefined}
-            style={{ opacity: k === line ? 1 : 0.4, fontWeight: k === line ? "bold" : undefined, color: k === line ? "#9fd4ff" : undefined }}>
+          <Focusable key={k} ref={k === line ? activeRef : undefined}
+            focusClassName="gpfocus"
+            onActivate={() => seek(l.t)}
+            onClick={() => seek(l.t)}
+            onGamepadFocus={() => setHeldAt(Date.now())}
+            onOKActionDescription="Play from here"
+            style={{ borderRadius: 6, opacity: k === line ? 1 : 0.4, fontWeight: k === line ? "bold" : undefined, color: k === line ? "#9fd4ff" : undefined }}>
             {l.text || "♪"}
-          </div>
+          </Focusable>
         ))
-        : <div style={{ whiteSpace: "pre-wrap" }}>{lyrics.plain}</div>}
+        : <Focusable onActivate={() => {}}><div style={{ whiteSpace: "pre-wrap" }}>{lyrics.plain}</div></Focusable>}
     </Focusable>
   );
 }
