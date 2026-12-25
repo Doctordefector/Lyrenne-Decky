@@ -50,9 +50,9 @@
   },
   "remote_binary": [
     {
-      "name": "lyrenne-deck-2.22.0.tar.gz",
-      "url": "https://github.com/Doctordefector/Lyrenne-Decky/releases/download/v0.2.0/lyrenne-deck-2.22.0.tar.gz",
-      "sha256hash": "07a14088f9a9c5363fdff7510721a476b1dffe59cb57a8af6bc5c2ba10876db0"
+      "name": "lyrenne-deck-2.29.1.tar.gz",
+      "url": "https://github.com/Doctordefector/Lyrenne-Decky/releases/download/v0.3.0/lyrenne-deck-2.29.1.tar.gz",
+      "sha256hash": "24122ecda75af30d9230c4e98d98d904ebcf48a930f8197ebbf3fe13fe073000"
     }
   ]
 }
