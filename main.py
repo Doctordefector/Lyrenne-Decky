@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import tarfile
+import time
 import urllib.error
 import urllib.request
 
@@ -44,6 +45,9 @@ def unpack_bundled():
         # The archive holds one top folder, Lyrenne/; "tar" keeps exec bits but refuses paths
         # that escape the target.
         t.extractall(tmp, filter="tar")
+    # Decky loads the plugin once before this download finishes, so an open panel may have started
+    # the old Lyrenne again. Left alone, it would keep running after the update.
+    systemctl("stop", UNIT)
     shutil.rmtree(APP_DIR, ignore_errors=True)
     os.rename(os.path.join(tmp, "Lyrenne"), APP_DIR)
     shutil.rmtree(tmp, ignore_errors=True)
@@ -105,6 +109,15 @@ class Plugin:
     async def version(self):
         return decky.DECKY_PLUGIN_VERSION
 
+    async def complete(self):
+        """False when Decky installed the plugin but could not download its Lyrenne."""
+        try:
+            with open(os.path.join(decky.DECKY_PLUGIN_DIR, "package.json"), encoding="utf-8") as f:
+                wanted = json.load(f).get("remote_binary", [])
+        except (OSError, ValueError):
+            return True
+        return all(os.path.isfile(os.path.join(decky.DECKY_PLUGIN_DIR, "bin", b["name"])) for b in wanted)
+
     async def start(self):
         # The panel starts the daemon when it opens and sign-in starts it too; one at a time.
         async with START_LOCK:
@@ -163,5 +176,15 @@ class Plugin:
         pass
 
     async def _uninstall(self):
-        await self.stop()
+        # No awaits: Decky stops the event loop during an uninstall, so an await here never comes
+        # back, and Decky kills the plugin after 5 seconds with the files still in place.
+        try:
+            call("POST", "/quit", None, 2)
+            for _ in range(8):
+                if systemctl("is-active", "--quiet", UNIT).returncode != 0:
+                    break
+                time.sleep(0.25)
+        except Exception:
+            pass
+        systemctl("stop", UNIT)
         shutil.rmtree(APP_DIR, ignore_errors=True)
