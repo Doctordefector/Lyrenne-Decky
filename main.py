@@ -102,6 +102,9 @@ class Plugin:
                 pass
         return {"running": running, "installed": launcher() is not None}
 
+    async def version(self):
+        return decky.DECKY_PLUGIN_VERSION
+
     async def start(self):
         # The panel starts the daemon when it opens and sign-in starts it too; one at a time.
         async with START_LOCK:

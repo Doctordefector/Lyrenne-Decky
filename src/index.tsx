@@ -21,6 +21,7 @@ import { signIn } from "./signin";
 import { usePlayer, useLyrics } from "./hooks";
 import { FullPage, ROUTE, openPage } from "./FullPage";
 import { LyrenneIcon } from "./LyrenneIcon";
+import { UpdatePanel } from "./update";
 
 const iconButton: CSSProperties = { minWidth: 0, padding: "10px 0", flex: 1, display: "flex", justifyContent: "center" };
 const buttonRow: CSSProperties = { display: "flex", gap: 6, margin: "4px 0" };
@@ -254,7 +255,7 @@ export default definePlugin(() => {
         <LyrenneIcon />Lyrenne
       </div>
     ),
-    content: <Content />,
+    content: <><Content /><UpdatePanel /></>,
     icon: <LyrenneIcon />,
     onDismount() {
       stopWatching();

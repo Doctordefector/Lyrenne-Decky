@@ -42,6 +42,10 @@ The plugin isn't in the Decky store yet. To install it by hand:
 
 Only `Lyrenne.zip` is needed. Once it's installed, Decky downloads the `lyrenne-deck-*.tar.gz` from the same release (the Lyrenne app itself) on its own. The "Source code" files are something GitHub adds to every release.
 
+## Updating
+
+From 0.3.0 the Lyrenne panel says when there is a new version: press **Update**, then confirm in Decky. Versions before that have no button, so install the new `Lyrenne.zip` once the same way you installed the first one. Your sign-in, library and downloads stay either way.
+
 ## Developing
 
 You need Node and pnpm 9. `pnpm i && pnpm build`, then:
